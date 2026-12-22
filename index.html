@@ -254,10 +254,17 @@ img{display:block}
 .wash{position:absolute;left:var(--at);translate:-50%;bottom:0;width:min(1100px,130vw);height:calc(100% + 3svh);background:radial-gradient(50% 100% at 50% 100%,#d08a489c,#8a552a5c 34%,#4a2c1526 66%,#0000);-webkit-mask:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);mask:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000)}
 .job .txt{position:relative;margin:clamp(16px,2.4vw,34px) 0 0 auto;width:min(33em,100%);display:grid;gap:16px;font-size:clamp(17px,1.4vw,21px)}
 .job:nth-of-type(even) .txt{margin-left:0}
+#speed-record-drone{padding-bottom:0}
+#hangar{position:relative;margin-inline:calc(var(--pad)*-1)}#hangar .txt{position:absolute;z-index:1;right:var(--pad);top:clamp(14px,4svh,44px);width:min(27em,36vw);margin:0;pointer-events:none}
+.room{position:relative;height:min(100svh,max(600px,66vw),960px);overflow:hidden}.room canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .9s}.ready canvas{opacity:1}.held canvas{cursor:grabbing}.room canvas:focus-visible{outline-offset:-6px}
+.room svg,#parts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}.room path{fill:none;stroke:var(--soft);stroke-width:1;opacity:.75}
+#parts{list-style:none;font:400 clamp(17px,1.45vw,21px)/1.25 Marcellus,Georgia,serif}#parts li{position:absolute;left:0;top:0;white-space:nowrap;padding:3px 0}
+.ctl span{transition:opacity .4s}.turned .ctl span{opacity:0}.flat canvas,.flat .ctl{display:none}.flat .room{background:url(drone.webp) 30% 50%/cover}
+@media(max-width:799px){#hangar .txt{position:relative;right:auto;top:auto;width:auto;padding:0 var(--pad);margin-top:18px}.room{height:max(560px,86svh)}.open .ctl span{display:none}}
 #mandelbrot{padding-bottom:0}#machines .body{overflow-x:clip}
 #glass{position:relative;height:min(86svh,max(560px,62vw),900px);margin-top:clamp(28px,4vw,56px);background:#0a0604}
 #fractal{position:absolute;inset:0;width:100%;height:100%;cursor:zoom-in;touch-action:pan-y}
-#glass div{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;pointer-events:none}#glass button{pointer-events:auto}#glass span{background:#050505cc;padding:9px 16px 6px;border-radius:6px}
+#glass div,.ctl{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;pointer-events:none}#glass button,.ctl button{pointer-events:auto}#glass span,.ctl span{background:#050505cc;padding:9px 16px 6px;border-radius:6px}
 @media(max-width:699px){#m-intro{width:auto;right:var(--pad);top:25svh;font-size:19px}}
 .still .open{height:100vh;height:100svh}.still .open+.body{margin-top:0}
 </style>
@@ -269,7 +276,12 @@ img{display:block}
  <div class="lay rock" id="r1"></div><div class="lay rock" id="r2"></div><div class="lay rock" id="r3"></div>
 </div></div>
 <div class="body" id="m-body">
- <section class="job" id="speed-record-drone" style="--at:24%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Speed record drone</h2></div><div class="txt"><div class="st y">In progress</div><p>A quadcopter shaped more like a bullet than a drone, drawn to go after the speed record for battery powered quadcopters.</p><p>A slower test frame comes first. Every part of it has to fit inside a 180&nbsp;mm cube.</p></div></section>
+ <section class="job" id="speed-record-drone" style="--at:24%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Speed record drone</h2></div>
+  <div id="hangar"><div class="txt"><div class="st y">In progress</div><p>A quadcopter shaped more like a bullet than a drone, drawn to go after the speed record for battery powered quadcopters.</p><p>This is the slower test frame that comes first, as its real CAD model. It stands on its tail to take off, and every printed part fits inside a 180&nbsp;mm cube.</p></div>
+   <div class="room"><canvas tabindex="0" role="img" aria-label="3D model of the test frame, standing on its launch stand. Drag it, or press the arrow keys, to turn it."></canvas><svg aria-hidden="true"><path/></svg>
+    <ul id="parts" aria-hidden="true"><li>Nose</li><li>Battery</li><li>Battery bay</li><li>Speed controllers</li><li>Props</li><li>Motors</li><li>Arms</li><li>Flight controller</li><li>Tail</li><li>Launch stand</li></ul>
+    <div class="ctl"><button class="go" id="apart">Take it apart</button><span>Drag to turn it</span></div></div></div>
+ </section>
  <section class="job" id="underwater-robot" style="--at:62%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Underwater robot</h2></div><div class="txt"><div class="st y">In progress</div><p>I help run a club that builds one for the MATE ROV competition: a robot on the end of a cable, driven from the surface.</p></div></section>
  <section class="job" id="mandelbrot" style="--at:30%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Mandelbrot</h2></div><div class="txt"><p>I wrote a Mandelbrot renderer in x64 assembly for Linux. No libraries, only system calls.</p><p>This one is carved by your graphics card instead, so you can go in.</p></div>
   <div id="glass" style="margin-inline:calc(var(--pad)*-1)"><canvas id="fractal" tabindex="0" role="img" aria-label="Mandelbrot set. Click or tap to zoom in, or press Enter to zoom into the middle."></canvas><div><button class="go" id="out" hidden>Back out</button><span id="depth">Tap anywhere to go closer</span></div></div>
@@ -333,6 +345,6 @@ img{display:block}
 @keyframes gone{to{opacity:0}}@keyframes come{from{opacity:0}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="site.js"></script>
+<script src="site.js?v=6851bc47"></script>
 </body>
 </html>
