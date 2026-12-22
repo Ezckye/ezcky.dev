@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ezcky</title>
-<meta name="claude:search" content="Personal website and portfolio of Ezcky, who builds Mac apps, games and machines. Four photographic scenes with depth and parallax: traffic signals against clouds, a subway platform, a lit stone building at night and a treeline. Project status is shown by the signal's lights. Includes an Ebb demo, a damage calculator, a Mandelbrot explorer and a small tennis line call game.">
+<meta name="claude:search" content="Personal website and portfolio of Ezcky, who builds Mac apps, games and machines. Four photographic scenes with depth, parallax and their own music: traffic signals against clouds, a subway platform, a lit stone building at night and a treeline. Project status is shown by the signal's lights. Has small versions to try of Ebb (a volume mixer in the Mac notch), Plein Air (a painted music composer), an ASCII ray tracer, a League of Legends damage calculator, coolant models, a 3D speed record drone, a Mandelbrot explorer, the galaxy of Assembly of Patents, tennis line calls and Feed the Blob.">
 <meta name="description" content="Ezcky builds Mac apps, games and machines. See what is out now, in progress and on hold.">
 <meta property="og:title" content="Ezcky"><meta property="og:description" content="Mac apps, games and machines."><meta property="og:url" content="https://ezcky.dev/"><meta property="og:image" content="https://ezcky.dev/preview.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -54,10 +54,17 @@ img{display:block}
 .st{display:flex;align-items:center;gap:11px;font-weight:600;font-size:17px;color:var(--soft)}
 .st::before{content:"";flex:none;width:17px;height:17px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 42% 36%,#fff,var(--c) 46%,color-mix(in srgb,var(--c) 62%,#000));box-shadow:0 0 16px 1px var(--c)}
 .g{--c:#12d484}.y{--c:#ffb41f}.r{--c:#ff4632}
-@media(max-width:600px){body{font-size:17px}.nav{font-size:16px}}
+/* the music, always within reach */
+#music{position:fixed;z-index:20;right:calc(var(--pad) - 11px);top:12px;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:3px;color:var(--mi);background:var(--mb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d}html[data-view=software]{--mi:#ffdca3;--mb:#2a130366}html[data-view=machines]{--mi:#ffe3ba;--mb:#1a100899}html[data-view=games]{--mi:#fff;--mb:#1a120a66}
+#music i{width:3px;height:18px;border-radius:2px;background:currentColor;transform:scaleY(.16);transition:transform .11s linear}#music:hover{box-shadow:0 0 0 2px var(--mi)}#music[aria-pressed=false]::after{content:"";position:absolute;width:25px;height:2px;border-radius:1px;background:currentColor;rotate:-45deg}#music[aria-pressed=false] i{transform:scaleY(.5);opacity:.6}
+#music.wait i{animation:wait 1s ease-in-out infinite alternate}#music.wait i:nth-child(2){animation-delay:-.3s}#music.wait i:nth-child(3){animation-delay:-.6s}#music.wait i:nth-child(4){animation-delay:-.9s}@keyframes wait{to{transform:scaleY(.8)}}
+@media(max-width:600px){body{font-size:17px}.nav{font-size:16px;gap:13px}}
+@media(max-width:360px){.nav{font-size:15px;gap:10px}}
 </style>
 </head>
 <body>
+<button id="music" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 
 <!-- ============ home: two signals and a lot of sky ============ -->
 <main class="view" id="home">
@@ -80,7 +87,7 @@ img{display:block}
 .list a:hover b,.list a:focus-visible b{text-decoration-color:currentColor}
 .list span{display:block;margin-top:.6em;max-width:32em;font-size:clamp(17px,1.4vw,21px)}.list i{font-style:normal;color:var(--soft);display:block}
 /* lettering says where a project lives, the lamp says how far along it is */
-#in-progress b,#on-hold b{margin-left:-.05em}#out-now b{font-size:clamp(104px,17.5vw,270px);line-height:.86;letter-spacing:.01em}#out-now .also b{margin-left:-.05em;font-size:clamp(34px,4.7vw,70px);line-height:.98;letter-spacing:-.03em}#out-now .also span{margin-top:.6em;font-size:clamp(17px,1.4vw,21px)}#in-progress .wall{font-size:clamp(28px,4.05vw,60px)}#out-now span{margin-top:1.3em;font-size:clamp(19px,1.6vw,23px)}
+#in-progress b,#on-hold b{margin-left:-.05em}#out-now b{font-size:clamp(104px,17.5vw,270px);line-height:.86;letter-spacing:.01em}#out-now .also b{margin-left:-.05em;font-size:clamp(34px,4.7vw,70px);line-height:.98;letter-spacing:-.03em}#out-now .also span{margin-top:.6em;font-size:clamp(17px,1.4vw,21px)}#in-progress .wall,#out-now .also .wall{font-size:clamp(28px,4.05vw,60px);letter-spacing:.07em}#out-now span{margin-top:1.3em;font-size:clamp(19px,1.6vw,23px)}
 #in-progress b{font-size:clamp(34px,4.7vw,70px)}
 #on-hold .trail{font-weight:300;font-size:clamp(34px,4.7vw,70px)}
 #places{padding:44svh var(--pad) 40svh var(--gx,400px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,26px);align-items:start}
@@ -124,22 +131,28 @@ img{display:block}
   <p>I build Mac apps, games and machines. The signal shows how far along each one is.</p>
  </div>
  <section id="places" aria-label="Places">
-  <a id="p1" href="#software"><i data-in=".1"></i><strong class="wall">Software</strong><span>Ebb and a League build calculator</span></a>
+  <a id="p1" href="#software"><i data-in=".1"></i><strong class="wall">Software</strong><span>A mixer in the notch, a painted composer and a ray tracer made of text</span></a>
   <a id="p2" href="#machines"><i data-in=".1"></i><strong class="carved">Machines</strong><span>A drone, a robot and some assembly</span></a>
-  <a id="p3" href="#games"><i data-in=".1"></i><strong class="trail">Games</strong><span>A Minecraft mod, a shooter and tennis</span></a>
+  <a id="p3" href="#games"><i data-in=".1"></i><strong class="trail">Games</strong><span>An empire in plain text, Minecraft, Roblox and tennis</span></a>
  </section>
  <section class="state" id="out-now" data-lamp="2"><h2>Out now</h2><div class="list">
   <a href="#ebb"><b class="wall">Ebb</b><span>A Mac mixer that lives in the notch and mixes itself. When a call or a video speaks, your music steps back.</span></a>
   <a class="also" href="#outlast-tennis"><b class="trail">Outlast Tennis</b><span>The tennis minigame from The Outlast Trials, playable in your browser.</span></a>
+  <a class="also" href="#ascii-engine"><b class="wall">ASCII engine</b><span>A ray tracer that draws with letters. Free and open source.</span></a>
  </div></section>
  <section class="state" id="in-progress" data-lamp="1"><h2>In progress</h2><div class="list">
+  <a href="#assembly-of-patents"><b class="trail">Assembly of Patents</b><span>A space empire, drawn entirely in text characters.</span></a>
+  <a href="#speed-record-drone"><b class="carved">Speed record drone</b><span>A quadcopter drawn to chase a world record. You can take it apart.</span></a>
+  <a href="#plein-air"><b class="wall">Plein Air</b><span>A music composer you play with a brush.</span></a>
   <a href="#paragon-ascendant"><b class="trail">Paragon Ascendant</b><span>Two of my Minecraft mods, joined into one.</span></a>
-  <a href="#speed-record-drone"><b class="carved">Speed record drone</b><span>A quadcopter drawn to chase a world record.</span></a>
   <a href="#build-calculator"><b class="wall">Build calculator</b><span>What a League of Legends build really does in a fight.</span></a>
+  <a href="#coolant-models"><b class="wall">Coolant models</b><span>Machine learning that guesses how a liquid will behave.</span></a>
+  <a href="#card-battler"><b class="trail">Card battler</b><span>Cards that step out and fight, for Roblox. No name yet.</span></a>
   <a href="#underwater-robot"><b class="carved">Underwater robot</b><span>Built with a club, for the MATE ROV competition.</span></a>
  </div></section>
  <section class="state" id="on-hold" data-lamp="0"><h2>On hold</h2><div class="list">
   <a href="#signal-zero"><b class="trail">Signal Zero</b><span>A Roblox extraction shooter, out at sea.</span></a>
+  <a href="#feed-the-blob"><b class="trail">Feed the Blob</b><span>A hungry blob, also for Roblox. You can still feed it.</span></a>
  </div></section>
  <section id="your-turn" data-lamp="3"><h2 class="sr">Your turn</h2>
   <p>Found a bug, have an idea, or need something built or voiced? Come and find me on GitHub.</p>
@@ -173,6 +186,11 @@ img{display:block}
 #notch .vid{opacity:0;transition:opacity .3s}#mac.talk .vid{opacity:1}#mac.talk #notch{--nw:270px}
 #level{font-weight:800;font-size:clamp(64px,13svh,112px);line-height:.8;letter-spacing:-.05em;color:#101a30}#level small{display:block;font-size:19px;letter-spacing:0;font-weight:600;line-height:1.3;margin-bottom:12px}
 #mac .go{align-self:flex-start;margin-top:20px;background:#101a30;color:#fff}
+#easel{background:#20230f}#easel canvas{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);background:#20230f url(plein.webp) 50% 100%/cover no-repeat;cursor:crosshair;border-radius:2px}
+.tray{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:12px;padding:0 14px 14px}.tray .go{background:#f8f4e6;color:#1c2218;min-height:46px;min-width:172px;justify-content:center;padding-inline:14px}#pots{display:flex;gap:2px}#pots button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}#pots button::before{content:"";width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 60%);transition:scale .15s}#pots [aria-pressed=true]::before{scale:1.22;box-shadow:0 0 0 3px #20230f,0 0 0 5px #f8f4e6}#wipe{margin-left:auto;min-height:44px;padding:3px 10px 0;border:0;background:none;color:#f8f4e6;font-weight:600}#wipe:hover{text-decoration:underline;text-underline-offset:5px}
+@media (max-width:699px){.tray{gap:7px;padding:0 10px 12px}.tray .go{min-width:88px;padding-inline:10px}#pots{gap:0}#pots button{width:clamp(34px,10.4vw,42px)}#wipe{padding-inline:6px}}
+#sign{background:#070403}#sign canvas{display:block;width:100%;height:100%;cursor:grab}#sign canvas:active{cursor:grabbing}
+#liquids{height:100%;background:linear-gradient(#101537,#1d1430 60%,#1c0f10);color:#e9ebff;padding:clamp(14px,2.4svh,22px) clamp(14px,2vw,24px);display:flex;flex-direction:column}#liquids h3{font:600 18px/1.3 Overpass,sans-serif}#liquids svg{flex:1;min-height:0;width:100%;margin-top:8px;touch-action:pan-y}#liquids circle{fill:#8ea0ff;stroke:#151538;stroke-width:2}#liquids circle.on{fill:#fff;r:8px}#liquids .grid{stroke:#ffffff1f;stroke-width:1}#liquids text{fill:#b5bbec;font:500 15px Overpass,sans-serif}#liquids .name{fill:#e9ebff}.axes{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#b5bbec}#liquid{min-height:2.7em;line-height:1.35;margin-top:8px}
 #sum{height:100%;background:linear-gradient(#101537,#1d1430 60%,#1c0f10);color:#e9ebff;padding:clamp(16px,3svh,26px) clamp(18px,2.4vw,30px);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 #sum label{display:grid;grid-template-columns:1fr auto;gap:0 12px;font-weight:500}#sum output{font-weight:700}
 #sum input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:#8ea0ff;cursor:pointer}
@@ -198,7 +216,7 @@ img{display:block}
   <div class="stop" id="s0">
    <a class="panel" id="ad" href="https://ebb.ezcky.dev" aria-label="Ebb website"><div><svg viewBox="0 -718 1032 730" fill="#fff" aria-hidden="true"><use href="#ebb-logo" y="-718" width="1032" height="730"/></svg><span>Your music knows when to be quiet.</span><small>ebb.ezcky.dev</small></div></a>
    <h1 class="sign wall" tabindex="-1">Software</h1>
-   <p>Two stops on this line. One is open, one is still being built.</p>
+   <p id="line">Five stops on this line. Two are open, three are still being built.</p>
   </div>
   <section class="stop" id="ebb">
    <div class="about"><h2 class="sign wall">Ebb</h2>
@@ -213,6 +231,23 @@ img{display:block}
     <button class="go" id="speak">Let a video speak</button>
    </div></div>
   </section>
+  <section class="stop" id="plein-air">
+   <div class="about"><h2 class="sign two wall">Plein<br>Air</h2>
+    <div class="st y">In progress</div>
+    <p>A music composer you play with a brush. Drag strokes across a painted sky, and recorded instruments play them.</p>
+    <p>Set the chords and the beat underneath, then keep the tune as a sound file, or as a painting.</p>
+   </div>
+   <div class="panel screen" id="easel"><canvas id="brush" tabindex="0" role="application" aria-label="A painted sky with notes on it. Drag to paint a note. With the keyboard, move with the arrow keys and press Enter to add or remove one."></canvas><div class="tray"><button class="go" id="perform">Play the painting</button><div id="pots" role="group" aria-label="Paint"><button aria-pressed="true" aria-label="Guitar" title="Guitar" style="--c:#c26a2b"></button><button aria-pressed="false" aria-label="Chimes" title="Chimes" style="--c:#dba324"></button><button aria-pressed="false" aria-label="Marimba" title="Marimba" style="--c:#5f7d2c"></button></div><button id="wipe">Wipe</button></div></div>
+  </section>
+  <section class="stop" id="ascii-engine">
+   <div class="about"><h2 class="sign two wall">ASCII<br>engine</h2>
+    <div class="st g">Out now</div>
+    <p>A ray tracer that draws 3D scenes in ordinary text characters, for a terminal or a window. It’s plain Java, with nothing else to install.</p>
+    <p>This planet is drawn the same way, one ray for every letter. Drag it to look around.</p>
+    <div class="acts"><a class="go" href="https://github.com/Ezckye/ascii-engine">Read the code</a></div>
+   </div>
+   <div class="panel screen" id="sign"><canvas id="tracer" tabindex="0" role="img" aria-label="A ringed planet and its moon, drawn in text characters. Drag it, or press the arrow keys, to look around."></canvas></div>
+  </section>
   <section class="stop" id="build-calculator">
    <div class="about"><h2 class="sign two wall">Build<br>calculator</h2>
     <div class="st y">In progress</div>
@@ -225,6 +260,15 @@ img{display:block}
     <label for="ar-in">Target’s armor<output id="ar-out">100</output><input type="range" id="ar-in" min="0" max="300" step="5" value="100"></label>
     <div class="res" aria-live="polite"><div><b id="hit">110</b><span>per basic attack</span></div><div><b id="dps">154</b><span>per second</span></div></div>
    </div></div>
+  </section>
+  <section class="stop" id="coolant-models">
+   <div class="about"><h2 class="sign two wall">Coolant<br>models</h2>
+    <div class="st y">In progress</div>
+    <p>Machine learning that guesses how a liquid will behave from its molecule, to help pick a coolant. A team project, trained on 1,133 compounds from the NIST archive.</p>
+    <p>So far it beats a plain average on boiling point, density and heat conduction. Viscosity still needs work.</p>
+    <div class="acts"><a class="go" href="https://github.com/Ezckye/ML-ChemPhysNeural">Read the code</a></div>
+   </div>
+   <div class="panel screen"><div id="liquids"><h3>Heat conduction of 54 liquids, by boiling point</h3><svg tabindex="0" role="img" aria-label="Scatter plot of 54 liquids. Boiling point runs across and heat conduction runs up. Press left and right to step through them."></svg><div class="axes"><span>Up: conducts, W/mK</span><span>Across: boils at, °C</span></div><p id="liquid" role="status"></p><div class="sr"><table id="liquid-table"></table></div></div></div>
   </section>
  </div>
  <div class="lay" id="benches" aria-hidden="true"></div>
@@ -283,7 +327,7 @@ img{display:block}
     <div class="ctl"><button class="go" id="apart">Take it apart</button><span>Drag to turn it</span></div></div></div>
  </section>
  <section class="job" id="underwater-robot" style="--at:62%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Underwater robot</h2></div><div class="txt"><div class="st y">In progress</div><p>I help run a club that builds one for the MATE ROV competition: a robot on the end of a cable, driven from the surface.</p></div></section>
- <section class="job" id="mandelbrot" style="--at:30%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Mandelbrot</h2></div><div class="txt"><p>I wrote a Mandelbrot renderer in x64 assembly for Linux. No libraries, only system calls.</p><p>This one is carved by your graphics card instead, so you can go in.</p></div>
+ <section class="job" id="mandelbrot" style="--at:30%"><div class="name" data-p="-.05"><div class="wash" aria-hidden="true"></div><h2 class="lit carved">Mandelbrot</h2></div><div class="txt"><p>I wrote a Mandelbrot renderer in x64 assembly for Linux. No libraries, only system calls.</p><p id="go-in">This one is carved by your graphics card instead, so you can go in.</p></div>
   <div id="glass" style="margin-inline:calc(var(--pad)*-1)"><canvas id="fractal" tabindex="0" role="img" aria-label="Mandelbrot set. Click or tap to zoom in, or press Enter to zoom into the middle."></canvas><div><button class="go" id="out" hidden>Back out</button><span id="depth">Tap anywhere to go closer</span></div></div>
  </section>
 </div>
@@ -304,12 +348,14 @@ img{display:block}
 #flies{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none}
 .play{position:relative;padding:clamp(40px,8svh,90px) var(--pad);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,50px);align-items:end}
 .play h2{font-size:clamp(46px,8.2vw,132px);line-height:.9;margin-left:-.04em}.play .txt{display:grid;gap:16px;max-width:33em;font-size:clamp(17px,1.4vw,21px)}
-#signal-zero{margin-left:11vw}#outlast-tennis{align-items:start}
+#paragon-ascendant,#signal-zero{margin-left:11vw}#outlast-tennis,#assembly-of-patents,#feed-the-blob{align-items:start}
+#heavens{grid-column:1/-1;position:relative;margin:clamp(-60px,-4vw,-10px) calc(var(--pad)*-1) 0}#heavens canvas{display:block;width:100%;height:min(84svh,800px);cursor:grab;-webkit-mask:linear-gradient(#0000,#000 9%,#000 90%,#0000);mask:linear-gradient(#0000,#000 9%,#000 90%,#0000)}#heavens canvas:active{cursor:grabbing}#star{position:relative;padding:0 var(--pad);min-height:3em;max-width:44em}
+#pen{grid-column:1/-1;position:relative}#pen canvas{display:block;width:100%;height:min(56svh,500px)}#stage-name{position:absolute;left:0;top:18px;max-width:15em;line-height:1.4}#stage-name b{display:block;font:800 clamp(24px,2.4vw,34px)/1.1 "National Park",sans-serif;margin-bottom:6px}.foods{display:flex;justify-content:center;gap:clamp(2px,1vw,14px)}.foods button{width:clamp(60px,8vw,92px);aspect-ratio:1;border:0;padding:0;background:url(food.webp) 0 0/500% 100%;transition:translate .15s}.foods button:nth-child(2){background-position:25% 0}.foods button:nth-child(3){background-position:50% 0}.foods button:nth-child(4){background-position:75% 0}.foods button:nth-child(5){background-position:100% 0}.foods button:hover{translate:0 -6px}
 #court{grid-column:1/-1;position:relative;margin-top:clamp(14px,2vw,30px);background:#020703;border-radius:4px;overflow:hidden;color:#b9ffbf}
 #court canvas{display:block;width:100%;height:min(62svh,600px)}
 #court .hud{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px clamp(16px,2.4vw,30px)}#court .go{background:#b9ffbf;color:#03150a;min-width:112px;justify-content:center}#court .go:disabled{opacity:.35;cursor:default;box-shadow:none}
 #court output{margin-left:auto;font-weight:700;font-size:19px}#call{position:absolute;left:clamp(16px,2.4vw,30px);right:16px;top:18px;font-size:clamp(20px,2.3vw,32px);font-weight:800;line-height:1.15;letter-spacing:-.02em;max-width:19em}
-@media(max-width:799px){.play{grid-template-columns:minmax(0,1fr)}#signal-zero{margin-left:0}#court canvas{height:500px}}@media(max-width:480px){#court .hud{gap:8px;padding:14px}#court .go{min-width:86px;padding-inline:14px}#court output{font-size:16px}}
+@media(max-width:799px){.play{grid-template-columns:minmax(0,1fr)}#paragon-ascendant,#signal-zero{margin-left:0}#heavens{margin-top:0}#heavens canvas{height:min(66svh,560px)}#court canvas{height:500px}}@media(max-width:480px){#court .hud{gap:8px;padding:14px}#court .go{min-width:86px;padding-inline:14px}#court output{font-size:16px}}
 /* the way on to the next place */
 .next{position:relative;z-index:3;display:block;text-decoration:none;color:#fff}.scene{position:relative;height:74vh;height:74svh;overflow:hidden;background:#000}
 .scene i{position:absolute;left:50%;translate:-50%;top:-10svh;width:max(100vw,128svh);aspect-ratio:4/3;background-size:100% 100%;will-change:transform}
@@ -325,14 +371,19 @@ img{display:block}
  <div class="lay" id="clouds"></div><div id="dusk"></div>
  <h1 class="lay trail" id="g-title" tabindex="-1">Games</h1>
  <div class="lay tree" id="t1"></div><div class="lay tree" id="t2"></div>
- <p id="g-intro">A Minecraft mod, a Roblox shooter and a game of tennis you can argue with.</p>
+ <p id="g-intro">An empire made of letters, mods for Minecraft, worlds for Roblox, and a game of tennis you can argue with.</p>
 </div></div>
 <div class="body" id="g-body"><canvas id="flies" aria-hidden="true"></canvas>
- <section class="play" id="paragon-ascendant"><h2 class="trail" data-p="-.05">Paragon Ascendant</h2><div class="txt"><div class="st y">In progress</div><p>I had two power mods for Minecraft, Paragon Powers and Ascendant. This one joins them, on Fabric, instead of growing either.</p><p>It’s private. I make it for myself and a few friends.</p></div></section>
- <section class="play" id="signal-zero"><h2 class="trail" data-p="-.05">Signal Zero</h2><div class="txt"><div class="st r">On hold</div><p>An extraction shooter in Roblox, first person only. You’re on an oil rig out at sea, on a map that goes up seven levels instead of out.</p><p>Shooting, looting and stashing all give off a signal, and anyone close enough can follow it.</p></div></section>
+ <section class="play" id="assembly-of-patents"><h2 class="trail" data-p="-.05">Assembly of Patents</h2><div class="txt"><div class="st y">In progress</div><p>An empire game on a 3D map of the stars, where everything on screen is plain text. You run a shipyard in a system with one way out, and a rival house holds it.</p><p>It runs on my <a href="#ascii-engine">ASCII engine</a>. This is the game’s own galaxy, star for star.</p></div>
+  <div id="heavens"><canvas id="galaxy" tabindex="0" role="application" aria-label="The game’s galaxy, drawn in text characters. Drag it, or press the arrow keys, to turn it. Press Enter to visit the next system, and Escape to come back."></canvas><p id="star" role="status"></p></div></section>
  <section class="play" id="outlast-tennis"><h2 class="trail" data-p="-.05">Outlast Tennis</h2><div class="txt"><div class="st g">Out now</div><p>The tennis minigame from The Outlast Trials, rebuilt for the browser with stamina, charged shots and a lot of green glow.</p><p>A player pointed out that without one rule it’s just pong: if a ball leaves the court before it bounces, whoever hit it loses the point. Can you call it?</p><div class="acts"><a class="go" href="https://ezcky7.itch.io/outlast-tennis">Play it on itch.io</a></div></div>
   <div id="court"><canvas></canvas><p id="call" aria-live="polite">Press serve, then hit it or leave it.</p><div class="hud"><button class="go" id="serve">Serve</button><button class="go" id="hitit" hidden>Hit it</button><button class="go" id="leave" hidden>Leave it</button><output id="score">You 0, them 0</output></div></div>
  </section>
+ <section class="play" id="paragon-ascendant"><h2 class="trail" data-p="-.05">Paragon Ascendant</h2><div class="txt"><div class="st y">In progress</div><p>I had two power mods for Minecraft, Paragon Powers and Ascendant. This one joins them, on Fabric, instead of growing either.</p><p>It’s private. I make it for myself and a few friends.</p></div></section>
+ <section class="play" id="card-battler"><h2 class="trail" data-p="-.05">Card battler</h2><div class="txt"><div class="st y">In progress</div><p>Collect cards, build a deck of twelve, and watch each card step out as a creature that fights its way down one of three lanes. For Roblox, on phones first.</p><p>The rules are written and the building has only just begun. It doesn’t have a name yet.</p></div></section>
+ <section class="play" id="signal-zero"><h2 class="trail" data-p="-.05">Signal Zero</h2><div class="txt"><div class="st r">On hold</div><p>An extraction shooter in Roblox, first person only. You’re on an oil rig out at sea, on a map that goes up seven levels instead of out.</p><p>Shooting, looting and stashing all give off a signal, and anyone close enough can follow it.</p></div></section>
+ <section class="play" id="feed-the-blob"><h2 class="trail" data-p="-.05">Feed the Blob</h2><div class="txt"><div class="st r">On hold</div><p>A small Roblox game for a few friends at once: fill your bag from a shared field, run home and feed your blob. The bigger it gets, the more you can carry.</p><p>I put it down to work on the card battler. The blob doesn’t know that.</p></div>
+  <div id="pen"><canvas aria-hidden="true"></canvas><p id="stage-name" role="status"></p><div class="foods" role="group" aria-label="Feed it"><button aria-label="Berry"></button><button aria-label="Cheese"></button><button aria-label="Melon"></button><button aria-label="Cake"></button><button aria-label="Golden apple"></button></div></div></section>
 </div>
 <a class="next" href="#home"><div class="scene"><i class="far-side" style="background-image:url(sky.webp)" data-in=".12"></i><strong class="road" style="color:#101a30">Ezcky</strong><i class="near-side lights" data-in="-.1"></i></div></a>
 </main>
@@ -345,6 +396,6 @@ img{display:block}
 @keyframes gone{to{opacity:0}}@keyframes come{from{opacity:0}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="site.js?v=6851bc47"></script>
+<script src="site.js?v=231c2b05"></script>
 </body>
 </html>
