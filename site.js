@@ -82,7 +82,8 @@ const software = {
     // a thing in a nearer layer is placed by where it should be on screen when the wall has moved this far
     const spot = (x, when, rate) => x + when * rate;
     const low = Math.max(...$$('.about,.screen').map(e => e.getBoundingClientRect().bottom - station.getBoundingClientRect().top)), room = !small || low < 940 * u;
-    [spot(small ? -.42 * w : vw < 1000 ? -.14 * w : Math.max(.52 * vw, vw - w * 1.12), 0, B), ...['#plein-air', '#build-calculator'].map(k => room ? spot(.5 * vw - w / 2, at(k) - .5 * vw, B) : -9999), spot(vw - w * (small ? .8 : 1.1), D, B)]
+    [spot(small ? -.42 * w : vw < 1000 ? -.14 * w : Math.max(.52 * vw, vw - w * 1.12), 0, B), ...['#plein-air', '#build-calculator'].map(k => !room ? -9999 : small ? spot(.5 * vw - w / 2, at(k) - .5 * vw, B) : spot(.06 * vw + $('.about', $(k)).getBoundingClientRect().left - $(k).getBoundingClientRect().left - 26 - w, at(k) - .06 * vw, B)),      // clear of the words once you stop there
+      spot(vw - w * (small ? .8 : 1.1), D, B)]
       .forEach((x, i) => { $$('.bench')[i].style.left = x + 'px'; });
     [...$$('.stop').slice(1).map(e => spot(.5 * vw, e.offsetLeft - .5 * vw, P)), spot(1.02 * vw, D, P)].forEach((x, i) => { $$('.post')[i].style.left = x + 'px'; });
     this.rib = 370 * u;
