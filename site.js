@@ -73,7 +73,7 @@ const home = {
 
 /* ------------------------------------------------------------------ software: ride along the wall */
 const ride = $('#ride'), track = $('#track'), station = $('#station');
-$('#benches').innerHTML = '<img class="bench" src="bench.webp" width="905" height="517" alt="">'.repeat(4); $('#posts').innerHTML = '<div class="post"></div>'.repeat(6);
+$('#benches').innerHTML = '<img class="bench" src="bench.webp" width="905" height="517" alt="">'.repeat(4); $('#posts').innerHTML = '<div class="post"></div>'.repeat(7);
 const software = {
   lay() {
     if (still) { ride.style.height = ''; this.D = 0; return; }
@@ -636,6 +636,79 @@ function whileSeen(c, view, step) {
   c.addEventListener('keydown', e => { const k = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]; if (k) { e.preventDefault(); shown = true; cur = [clamp(cur[0] + k[0], 0, 7), clamp(cur[1] + k[1], 0, 15)]; go(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const i = notes.findIndex(n => n.r === cur[0] && cur[1] >= n.t && cur[1] < n.t + n.l); i >= 0 ? notes.splice(i, 1) : add(...cur); go(); } });
   const step = () => { const b = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (b.width !== W || b.height !== H || d !== D || c.fresh) { W = b.width; H = b.height; D = d; c.width = Math.round(W * d); c.height = Math.round(H * d); c.fresh = false; if (!on) play.textContent = ready(); } draw(); step.again = on; }; const go = whileSeen(c, 'software', step);
   new IntersectionObserver(l => { if (!l[l.length - 1].isIntersecting) stop(); }).observe(c); document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }); setInterval(pump, 40);
+})();
+
+/* ------------------------------------------------------------------ Afar, in small: every satellite on the public list, on its own orbit.
+   satellites.bin: three whole numbers (how many, how many are Starlink, when), then orbits a day for each, then five 16 bit numbers for each:
+   eccentricity, tilt, node, perigee, place in the orbit. Starlink comes first and the Space Station last. */
+(() => {
+  const c = $('#globe'); if (!c) return; const box = $('#above'), tally = $('#tally'), iss = $('#iss'), less = $('#less'), back = $('#back-off'), D = Math.PI / 180, SPEED = 120, J2 = 1.5 * 1.08262668e-3;
+  let gl = null, P, Q, sky = null, N = 0, S = 0, all = true, yaw = null, tilt = .42, far = 0, goal = 0, T = 0, W = 0, H = 0, dead = false; const born = Date.now(), pics = [];
+  const FAR = 14, orbit = (n, e, i) => { const a = Math.cbrt(398600.4418 / (n * 2 * Math.PI / 86400) ** 2) / 6378.137; return [a, J2 / (a * (1 - e * e)) ** 2 * n]; };   // size in Earth radii, and how fast Earth's bulge swings the orbit round
+  const POINT = `#version 300 es
+  layout(location=0) in float n;layout(location=1) in vec2 k;layout(location=2) in vec3 g;uniform vec3 eye,r,u,f,sun;uniform vec2 lens;uniform float t,size;out float lit;
+  const float TAU=6.2831853;void main(){float e=k.x,i=k.y*3.14159265,q=n*TAU/86400.,a=pow(398600.4418/(q*q),1./3.)/6378.137,j=${J2.toExponential(6)}/pow(a*(1.-e*e),2.)*n*t;
+   float O=(g.x-j*cos(i))*TAU,w=(g.y+j*(2.-2.5*sin(i)*sin(i)))*TAU,m=fract(g.z+n*t)*TAU,E=e>.6?3.14159265:m;for(int s=0;s<7;s++)E-=(E-e*sin(E)-m)/(1.-e*cos(E));
+   vec2 p=a*vec2(cos(E)-e,sqrt(1.-e*e)*sin(E));p=vec2(p.x*cos(w)-p.y*sin(w),p.x*sin(w)+p.y*cos(w));vec3 x=vec3(p.x*cos(O)-p.y*cos(i)*sin(O),p.x*sin(O)+p.y*cos(i)*cos(O),p.y*sin(i));
+   vec3 d=x-eye,h=normalize(d);float b=dot(eye,h),hit=b*b-dot(eye,eye)+1.;bool gone=hit>0.&&-b-sqrt(max(hit,0.))<length(d);
+   float s=dot(x,sun);lit=s<0.&&length(x-s*sun)<1.?.34:1.;float z=dot(d,f);gl_Position=gone||z<.1?vec4(2.,2.,2.,1.):vec4(dot(d,r)*lens.x,dot(d,u)*lens.y,0.,z);gl_PointSize=size;}`;
+  const DOT = `#version 300 es
+  precision highp float;uniform vec3 tint;in float lit;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(tint*lit*smoothstep(1.,.35,d),0.);}`;
+  const FLAT = `#version 300 es
+  layout(location=0) in vec2 a;out vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}`;
+  const BALL = `#version 300 es
+  precision highp float;in vec2 p;uniform vec3 eye,r,u,f,sun;uniform vec2 lens;uniform float turn;uniform sampler2D day,night;out vec4 o;
+  void main(){vec3 d=normalize(f+r*p.x/lens.x+u*p.y/lens.y);float b=dot(eye,d),q=dot(eye,eye)-b*b;vec3 near=eye-d*b;
+   float side=smoothstep(-.35,.5,dot(normalize(near),sun)),halo=q>1.?exp(-(sqrt(q)-1.)*26.)*side:0.;vec3 col=vec3(.20,.42,.85)*halo*.75;
+   float cover=clamp((1.-q)/max(fwidth(q),1e-5)+.5,0.,1.);
+   if(cover>0.){vec3 n=normalize(eye+d*(-b-sqrt(max(1.-q,0.))));float l=atan(n.y,n.x)-turn,v=.5-asin(clamp(n.z,-1.,1.))/3.14159265,x=fract(l/6.2831853+.5),y=fract(l/6.2831853)+.5;vec2 at=vec2(fwidth(x)<fwidth(y)?x:y,v);
+    vec3 A=texture(day,at).rgb,B=texture(night,at).rgb;A=A*A;B=B*B;float s=dot(n,sun),up=max(-dot(n,d),0.),sea=smoothstep(.10,.02,max(A.r,A.g));A+=vec3(.012,.045,.12)*sea;
+    vec3 h=normalize(sun-d);vec3 g=A*(max(s,0.)*2.1+.01)+vec3(1.,.93,.8)*pow(max(dot(n,h),0.),60.)*sea*.35*step(0.,s)+B*smoothstep(.08,-.16,s)*1.5;
+    g+=vec3(.22,.44,.9)*pow(1.-up,3.)*smoothstep(-.2,.5,s)*.8;col=mix(col,g,cover);}
+   o=vec4(sqrt(1.-exp(-col*1.35)),1.);}`;
+  const program = (a, b) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return new Proxy({ p }, { get: (o, k) => k in o ? o[k] : (o[k] = gl.getUniformLocation(p, k)) }); };
+  const say = () => { if (N) tally.textContent = (all ? N : N - S).toLocaleString('en'); less.textContent = all ? 'Hide Starlink' : 'Show Starlink'; back.textContent = goal ? 'Come closer' : 'Step back'; };
+  function start() {
+    gl = c.getContext('webgl2', { antialias: false, alpha: false }); if (!gl) throw Error('no WebGL 2');
+    P = program(POINT, DOT); Q = program(FLAT, BALL); sky = [gl.createVertexArray(), gl.createVertexArray()];
+    gl.bindVertexArray(sky[0]); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    ['earth.webp', 'night.webp'].forEach((src, i) => {
+      const t = pics[i] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([4, 6, 16, 255]));
+      const m = new Image(); m.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); go(); }; m.src = src;
+    });
+    fetch('satellites.bin').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => {
+      const [count, star, when] = new Uint32Array(b, 0, 3), n = new Float32Array(b, 12, count), q = new Uint16Array(b, 12 + 4 * count, 5 * count), a = new Float32Array(count * 5), days = (born / 1000 - when) / 86400, part = x => x - Math.floor(x);
+      for (let i = 0; i < count; i++) {                                    // bring everybody up to this moment
+        const e = q[i * 5] / 65535, k = q[i * 5 + 1] / 65535, s = Math.sin(k * Math.PI), [, j] = orbit(n[i], e); a.set([e, k, part(q[i * 5 + 2] / 65536 - j * Math.cos(k * Math.PI) * days), part(q[i * 5 + 3] / 65536 + j * (2 - 2.5 * s * s) * days), part(q[i * 5 + 4] / 65536 + n[i] * days)], i * 5);
+      }
+      gl.bindVertexArray(sky[1]); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, n, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 1, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); [1, 2].forEach(i => gl.enableVertexAttribArray(i)); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 20, 8);
+      N = count; S = star; iss.at = [n[N - 1], ...a.subarray((N - 1) * 5)]; say(); go();
+    }).catch(() => { tally.parentNode.hidden = less.hidden = true; });
+  }
+  // the Space Station once more, on the processor, to hang its name on
+  const station = t => { const [n, e, k, o, w, m] = iss.at, i = k * Math.PI, [a, j] = orbit(n, e), O = (o - j * Math.cos(i) * t) * 2 * Math.PI, v = (w + j * (2 - 2.5 * Math.sin(i) ** 2) * t + m + n * t) * 2 * Math.PI, x = a * Math.cos(v), y = a * Math.sin(v); return [x * Math.cos(O) - y * Math.cos(i) * Math.sin(O), x * Math.sin(O) + y * Math.cos(i) * Math.cos(O), y * Math.sin(i)]; };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const step = (now, dt) => {
+    if (dead) return; if (!gl) try { start(); } catch (e) { console.warn(e.message); dead = true; box.classList.add('bare'); return; }
+    const b = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); if (!b.width) return; if (c.fresh || W !== b.width || H !== b.height) { W = b.width; H = b.height; c.width = Math.round(W * d); c.height = Math.round(H * d); c.fresh = false; }
+    if (!still) T += dt * SPEED; far = still ? goal : far + (goal - far) * (1 - Math.exp(-dt * 4)); if (Math.abs(goal - far) < .001) far = goal;
+    const day = (born / 1000 + T) / 86400 - 10957.5, turn = (280.46061837 + 360.98564736629 * day) % 360 * D, g = (357.528 + .9856003 * day) * D, l = (280.46 + .9856474 * day + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D, sun = [Math.cos(l), Math.sin(l) * Math.cos(23.439 * D), Math.sin(l) * Math.sin(23.439 * D)];
+    if (yaw === null) yaw = Math.atan2(sun[1], sun[0]) - .75;             // start where day meets night
+    const f = [-Math.cos(yaw) * Math.cos(tilt), -Math.sin(yaw) * Math.cos(tilt), -Math.sin(tilt)], r = [-Math.sin(yaw), Math.cos(yaw), 0], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], eye = f.map(v => -v * FAR);
+    const half = Math.min(W, H) / 2, z = mix(half * .66, half * .125, ease(far)) * FAR, lens = [z / (W / 2), z / (H / 2)];             // near: Earth and the low orbits. Far: out past the ring of TV satellites
+    const set = p => { gl.useProgram(p.p); gl.uniform3fv(p.eye, eye); gl.uniform3fv(p.r, r); gl.uniform3fv(p.u, u); gl.uniform3fv(p.f, f); gl.uniform3fv(p.sun, sun); gl.uniform2fv(p.lens, lens); };
+    gl.viewport(0, 0, c.width, c.height); gl.disable(gl.BLEND); set(Q); gl.uniform1f(Q.turn, turn); gl.uniform1i(Q.day, 0); gl.uniform1i(Q.night, 1); pics.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.bindVertexArray(sky[0]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    if (N) {
+      const t = T / 86400; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); set(P); gl.uniform1f(P.t, t); gl.bindVertexArray(sky[1]); const some = (col, size, from, n) => { gl.uniform3fv(P.tint, col); gl.uniform1f(P.size, size * d * (1 - .3 * far)); gl.drawArrays(gl.POINTS, from, n); };
+      if (all) some([.36, .50, .78], 2, 0, S); some([.95, .86, .66], 2.3, S, N - S - 1); some([1, 1, 1], 6.5, N - 1, 1);
+      const s = station(t), v = s.map((q, i) => q - eye[i]), k = dot(v, f), x = W / 2 + dot(v, r) * z / k, y = H / 2 - dot(v, u) * z / k, L = Math.hypot(...v), h = -dot(eye, v) / L, q = h * h - FAR * FAR + 1;
+      iss.style.opacity = +(!(q > 0 && h - Math.sqrt(q) < L) && goal === 0 && far < .1); iss.style.transform = `translate(${(x > W - 130 ? x - 9 - iss.offsetWidth : x + 9).toFixed(1)}px,${(y - 11).toFixed(1)}px)`;
+    }
+    step.again = far !== goal;
+  };
+  const go = whileSeen(c, 'software', step); turnable(c, (dx, dy) => { yaw -= dx * .008; tilt = clamp(tilt + dy * .006, -1.4, 1.4); go(); });
+  less.onclick = () => { all = !all; say(); go(); }; back.onclick = () => { goal = 1 - goal; say(); go(); };
 })();
 
 /* ------------------------------------------------------------------ 54 liquids: the ones with both numbers in the coolant project's NIST table */

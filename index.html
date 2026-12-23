@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ezcky</title>
-<meta name="claude:search" content="Personal website and portfolio of Ezcky, who builds Mac apps, games and machines. Four photographic scenes with depth, parallax and their own music: traffic signals against clouds, a subway platform, a lit stone building at night and a treeline. Project status is shown by the signal's lights. Has small versions to try of Ebb (a volume mixer in the Mac notch), Plein Air (a painted music composer), an ASCII ray tracer, a League of Legends damage calculator, coolant models, a 3D speed record drone, a Mandelbrot explorer, the galaxy of Assembly of Patents, tennis line calls and Feed the Blob.">
+<meta name="claude:search" content="Personal website and portfolio of Ezcky, who builds Mac apps, games and machines. Four photographic scenes with depth, parallax and their own music: traffic signals against clouds, a subway platform, a lit stone building at night and a treeline. Project status is shown by the signal's lights. Has small versions to try of Ebb (a volume mixer in the Mac notch), Plein Air (a painted music composer), Afar (a live map of space, with every satellite), an ASCII ray tracer, a League of Legends damage calculator, coolant models, a 3D speed record drone, a Mandelbrot explorer, the galaxy of Assembly of Patents, tennis line calls and Feed the Blob.">
 <meta name="description" content="Ezcky builds Mac apps, games and machines. See what is out now, in progress and on hold.">
 <meta property="og:title" content="Ezcky"><meta property="og:description" content="Mac apps, games and machines."><meta property="og:url" content="https://ezcky.dev/"><meta property="og:image" content="https://ezcky.dev/preview.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -136,13 +136,14 @@ html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d;--mx:#fff}html[data-view=softwa
   <p>I build Mac apps, games and machines.</p>
  </div>
  <section id="places" aria-label="Places">
-  <a id="p1" href="#software"><i data-in=".1"></i><strong class="wall">Software</strong><span>A mixer in the notch, a painted composer and a ray tracer made of text</span></a>
+  <a id="p1" href="#software"><i data-in=".1"></i><strong class="wall">Software</strong><span>A mixer in the notch, a painted composer and a live map of space</span></a>
   <a id="p2" href="#machines"><i data-in=".1"></i><strong class="carved">Machines</strong><span>A drone, a robot and some assembly</span></a>
   <a id="p3" href="#games"><i data-in=".1"></i><strong class="trail">Games</strong><span>An empire in plain text, Minecraft, Roblox and tennis</span></a>
  </section>
  <section class="state" id="out-now" data-lamp="2"><h2>Out now</h2><div class="list">
   <a href="#ebb"><b class="wall">Ebb</b><span>A Mac mixer that lives in the notch and mixes itself. When a call or a video speaks, your music steps back.</span></a>
   <a class="also" href="#plein-air"><b class="wall">Plein Air</b><span>A music composer you play with a brush.</span></a>
+  <a class="also" href="#afar"><b class="wall">Afar</b><span>Everything above you, live: satellites, spacecraft and storms from the Sun.</span></a>
   <a class="also" href="#outlast-tennis"><b class="trail">Outlast Tennis</b><span>The tennis minigame from The Outlast Trials, playable in your browser.</span></a>
   <a class="also" href="#ascii-engine"><b class="wall">ASCII engine</b><span>A ray tracer that draws with letters. Free and open source.</span></a>
  </div></section>
@@ -195,6 +196,7 @@ html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d;--mx:#fff}html[data-view=softwa
 .tray{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:12px;padding:0 14px 14px}.tray .go{background:#f8f4e6;color:#1c2218;min-height:46px;min-width:172px;justify-content:center;padding-inline:14px}#pots{display:flex;gap:2px}#pots button{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}#pots button::before{content:"";width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 60%);transition:scale .15s}#pots [aria-pressed=true]::before{scale:1.22;box-shadow:0 0 0 3px #20230f,0 0 0 5px #f8f4e6}#wipe{margin-left:auto;min-height:44px;padding:3px 10px 0;border:0;background:none;color:#f8f4e6;font-weight:600}#wipe:hover{text-decoration:underline;text-underline-offset:5px}
 @media (max-width:699px){.tray{gap:7px;padding:0 10px 12px}.tray .go{min-width:88px;padding-inline:10px}#pots{gap:0}#pots button{width:clamp(34px,10.4vw,42px)}#wipe{padding-inline:6px}}
 #sign{background:#070403}#sign canvas{display:block;width:100%;height:100%;cursor:grab}#sign canvas:active{cursor:grabbing}
+#above{background:#000;color:#fff}#above canvas{display:block;width:100%;height:100%;cursor:grab}#above canvas:active{cursor:grabbing}#above p{position:absolute;left:26px;right:26px;top:22px;margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:16px;line-height:1.35;pointer-events:none}#above b{font-variant-numeric:tabular-nums}#above p span+span{color:#b9bcc6}#above .ctl{position:absolute;left:26px;right:26px;bottom:26px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}#above .go{pointer-events:auto;min-height:44px;padding-inline:16px;background:#fff;color:#000}#iss{position:absolute;left:12px;top:12px;font-size:15px;line-height:22px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 4px #000,0 0 4px #000}.still #above p span+span{display:none}#above.bare>:not(canvas){display:none}#above.bare canvas{background:url(earth.webp) 50%/cover}
 #liquids{height:100%;background:linear-gradient(#101537,#1d1430 60%,#1c0f10);color:#e9ebff;padding:clamp(14px,2.4svh,22px) clamp(14px,2vw,24px);display:flex;flex-direction:column}#liquids h3{font:600 18px/1.3 Overpass,sans-serif}#liquids svg{flex:1;min-height:0;width:100%;margin-top:8px;touch-action:pan-y}#liquids circle{fill:#8ea0ff;stroke:#151538;stroke-width:2}#liquids circle.on{fill:#fff;r:8px}#liquids .grid{stroke:#ffffff1f;stroke-width:1}#liquids text{fill:#b5bbec;font:500 15px Overpass,sans-serif}#liquids .name{fill:#e9ebff}.axes{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#b5bbec}#liquid{min-height:2.7em;line-height:1.35;margin-top:8px}
 #sum{height:100%;background:linear-gradient(#101537,#1d1430 60%,#1c0f10);color:#e9ebff;padding:clamp(16px,3svh,26px) clamp(18px,2.4vw,30px);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 #sum label{display:grid;grid-template-columns:1fr auto;gap:0 12px;font-weight:500}#sum output{font-weight:700}
@@ -221,7 +223,7 @@ html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d;--mx:#fff}html[data-view=softwa
   <div class="stop" id="s0">
    <a class="panel" id="ad" href="https://ebb.ezcky.dev" aria-label="Ebb website"><div><svg viewBox="0 -718 1032 730" fill="#fff" aria-hidden="true"><use href="#ebb-logo" y="-718" width="1032" height="730"/></svg><span>Your music knows when to be quiet.</span><small>ebb.ezcky.dev</small></div></a>
    <h1 class="sign wall" tabindex="-1">Software</h1>
-   <p id="line">Five stops on this line. Three are open, two are still being built.</p>
+   <p id="line">Six stops on this line. Four are open, two are still being built.</p>
   </div>
   <section class="stop" id="ebb">
    <div class="about"><h2 class="sign wall">Ebb</h2>
@@ -244,6 +246,15 @@ html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d;--mx:#fff}html[data-view=softwa
     <div class="acts"><a class="go" href="https://pleinair.ezcky.dev">Open Plein Air</a><a class="go alt" href="https://github.com/Ezckye/plein-air">Read the code</a></div>
    </div>
    <div class="panel screen" id="easel"><canvas id="brush" tabindex="0" role="application" aria-label="A painted sky with notes on it. Drag to paint a note. With the keyboard, move with the arrow keys and press Enter to add or remove one."></canvas><div class="tray"><button class="go" id="perform">Play the painting</button><div id="pots" role="group" aria-label="Paint"><button aria-pressed="true" aria-label="Guitar" title="Guitar" style="--c:#c26a2b"></button><button aria-pressed="false" aria-label="Chimes" title="Chimes" style="--c:#dba324"></button><button aria-pressed="false" aria-label="Marimba" title="Marimba" style="--c:#5f7d2c"></button></div><button id="wipe">Wipe</button></div></div>
+  </section>
+  <section class="stop" id="afar">
+   <div class="about"><h2 class="sign wall">Afar</h2>
+    <div class="st g">Out now</div>
+    <p>Everything above you, live. See when a space station will cross your sky, which spacecraft NASA is talking to this second, and whether a storm from the Sun is on its way.</p>
+    <p>Then fly out to 2,700 Webb and Hubble photos, each pinned where it was taken. Free and open source.</p>
+    <div class="acts"><a class="go" href="https://afar.ezcky.dev">Open Afar</a><a class="go alt" href="https://github.com/Ezckye/afar">Read the code</a></div>
+   </div>
+   <div class="panel screen" id="above"><canvas id="globe" tabindex="0" role="img" aria-label="Earth, with every satellite on the public list moving around it. Drag it, or press the arrow keys, to look around."></canvas><span id="iss" aria-hidden="true">Space Station</span><p><span><b id="tally">Thousands of</b> satellites</span><span>One second here is two minutes up there</span></p><div class="ctl"><button class="go" id="less">Hide Starlink</button><button class="go" id="back-off">Step back</button></div></div>
   </section>
   <section class="stop" id="ascii-engine">
    <div class="about"><h2 class="sign two wall">ASCII<br>engine</h2>
