@@ -203,36 +203,39 @@ addEventListener('click', e => {
 addEventListener('hashchange', () => { station.scrollLeft = 0; if (location.hash !== shown) travel('back'); });
 addEventListener('scroll', () => { memory[cam.view] = scrollY; }, { passive: true });
 
-/* ------------------------------------------------------------------ sound: one theme, a different band in every place.
-   Fetched only after the first click, always in step, never more than two pieces in memory. */
+/* ------------------------------------------------------------------ sound: two sets of music to pick from. In each, every place plays the same tune its own way.
+   Fetched only after the first click, always in step within a set, never more than two pieces in memory. */
 const sound = (() => {
   const btn = $('#music'), bars = $$('i', btn), LOOP = 80, LEAD = .5, AC = window.AudioContext || window.webkitAudioContext, V = '';
-  let ac = null, mixer, duck, line1, line2, ears, heard = null, t0 = 0, cur = null, ask = 0, on = true, awake = false, held = false; const kept = new Map(), clips = new Map();
-  try { on = localStorage.getItem('music') !== 'off'; } catch { /* private window: just start on */ }
+  let ac = null, mixer, duck, line1, line2, ears, heard = null, t0 = 0, cur = null, ask = 0, on = true, awake = false, held = false, pick = 'acoustic'; const kept = new Map(), clips = new Map(), SETS = { acoustic: { dir: 'music/', beat: 60 / 72 }, synth: { dir: 'music/synth/', beat: 60 / 96 } }, clocks = {}, styles = $$('#band button');
+  try { on = localStorage.getItem('music') !== 'off'; if (localStorage.getItem('band') in SETS) pick = localStorage.getItem('band'); } catch { /* private window: just start on */ }
   const show = () => { const v = on && awake; btn.setAttribute('aria-pressed', v); btn.title = v ? 'Music is on' : 'Music is off'; };
   function wake() {
     if (!AC) return false; if (!ac) {
       try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* older Safari */ }
-      ac = new AC({ latencyHint: 'playback' }); mixer = ac.createGain(); duck = ac.createGain(); line1 = ac.createBiquadFilter(); line2 = ac.createBiquadFilter(); ears = ac.createAnalyser(); ears.fftSize = 512; ears.smoothingTimeConstant = .72; heard = new Uint8Array(256); t0 = ac.currentTime + .1;
+      ac = new AC({ latencyHint: 'playback' }); mixer = ac.createGain(); duck = ac.createGain(); line1 = ac.createBiquadFilter(); line2 = ac.createBiquadFilter(); ears = ac.createAnalyser(); ears.fftSize = 512; ears.smoothingTimeConstant = .72; heard = new Uint8Array(256);
       line1.type = 'highpass'; line1.frequency.value = 12; line2.type = 'lowpass'; line2.frequency.value = 20000; mixer.gain.value = .85; if (held) { line1.frequency.value = 420; line2.frequency.value = 2600; } mixer.connect(line1); line1.connect(line2); line2.connect(duck); duck.connect(ears); ears.connect(ac.destination);
     }
     if (ac.state !== 'running') ac.resume().catch(() => {}); return true;
   }
   const get = (store, url) => { if (!store.has(url)) store.set(url, fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { store.delete(url); throw e; })); return store.get(url); };
   async function play(view) {
-    const mine = ++ask; btn.classList.remove('wait'); if (!on || !ac || (cur && cur.view === view)) return; const url = `music/${view}.mp3${V}`; let buf; btn.classList.add('wait'); try { buf = await get(kept, url); } catch { btn.classList.remove('wait'); return; } if (mine !== ask) return; btn.classList.remove('wait'); if (!on) return;
-    const s = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime + .06, old = cur; s.buffer = buf; s.loop = true; s.loopStart = LEAD; s.loopEnd = LEAD + LOOP; s.connect(g); g.connect(mixer); g.gain.setValueAtTime(0, now); g.gain.setTargetAtTime(1, now, old ? .7 : 1.1); s.start(now, LEAD + (((now - t0) % LOOP) + LOOP) % LOOP); cur = { view, s, g };
+    const mine = ++ask; btn.classList.remove('wait'); if (!on || !ac || (cur && cur.view === view && cur.pick === pick)) return; const chosen = pick, url = `${SETS[chosen].dir}${view}.mp3${V}`; let buf; btn.classList.add('wait'); try { buf = await get(kept, url); } catch { btn.classList.remove('wait'); return; } if (mine !== ask) return; btn.classList.remove('wait'); if (!on) return;
+    const s = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime + .06, old = cur; t0 = clocks[chosen] ??= now; s.buffer = buf; s.loop = true; s.loopStart = LEAD; s.loopEnd = LEAD + LOOP; s.connect(g); g.connect(mixer); g.gain.setValueAtTime(0, now); g.gain.setTargetAtTime(1, now, old ? .7 : 1.1); s.start(now, LEAD + (((now - t0) % LOOP) + LOOP) % LOOP); cur = { view, s, g, pick: chosen };
     if (old) hush(old, now); for (const k of kept.keys()) if (k !== url && kept.size > 2) kept.delete(k);
   }
   const hush = (o, now) => { o.g.gain.cancelScheduledValues(now); o.g.gain.setTargetAtTime(0, now, .55); o.s.stop(now + 3.5); };
   function set(v) { on = v; try { localStorage.setItem('music', v ? 'on' : 'off'); } catch { /* fine */ } show(); if (v) { if (wake()) { duck.gain.setTargetAtTime(1, ac.currentTime, .1); play(cam.view); } } else { ask++; btn.classList.remove('wait'); if (cur) { hush(cur, ac.currentTime); cur = null; } } }
+  // the small switch: each set starts from its first bar and then keeps its own time, so going back and forth loses nothing
+  const mark = () => styles.forEach(b => b.setAttribute('aria-pressed', b.dataset.band === pick)); mark();
+  styles.forEach(b => b.onclick = () => { pick = b.dataset.band; try { localStorage.setItem('band', pick); } catch { /* fine */ } mark(); awake = true; if (on && cur) play(cam.view); else set(true); });
   btn.onclick = () => { const playing = !!cur || btn.classList.contains('wait'); awake = true; set(!playing); }; show();
   // browsers only let a page make sound after somebody has touched it
   const first = e => { if (awake || e.target.closest?.('#music') || e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab') return; const a = e.target.closest?.('a[href]'); if (a && !a.getAttribute('href').startsWith('#')) return; awake = true; show(); if (on && wake()) setTimeout(() => play(cam.view), 120); }; addEventListener('click', first); addEventListener('keydown', first);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on && cur) ac.resume(); });
   let shown = 0; return {
     get on() { return on && !!cur; }, wake, ac: () => ac, clip: url => get(clips, url), play,
-    beat: () => cur ? { t0, len: 60 / 72 } : null,
+    beat: () => cur ? { t0, len: SETS[cur.pick].beat } : null, get synth() { return pick === 'synth'; },
     step(to, slow = .12) { if (ac) duck.gain.setTargetAtTime(to, ac.currentTime, slow); },
     hold(v) { held = v; if (!ac) return; const t = ac.currentTime; line1.frequency.setTargetAtTime(v ? 420 : 12, t, .16); line2.frequency.setTargetAtTime(v ? 2600 : 20000, t, .16); },
     out: () => ears,
@@ -622,7 +625,7 @@ function whileSeen(c, view, step) {
   async function load() { if (!buf) buf = await sound.clip('notes.mp3'); return buf; }
   function ring(n, when = 0, dur = 9) { const a = sound.ac(); if (!a || !buf) return; const m = ROWS[n.r] - (n.p === 2 ? 0 : 0), z = MAP[SET[n.p]].reduce((p, q) => Math.abs(q[0] - m) < Math.abs(p[0] - m) ? q : p), s = a.createBufferSource(), g = a.createGain(), t = Math.max(a.currentTime, when); s.buffer = buf; s.playbackRate.value = 2 ** ((m - z[0]) / 12); g.gain.setValueAtTime(n.p === 1 ? 1.5 : 1.9, t); g.gain.setTargetAtTime(0, t + Math.max(.25, dur), .16); s.connect(g); g.connect(a.destination); s.start(t, z[1], z[2]); }
   const pump = () => { const a = sound.ac(); if (!on || !a) return; while (from + sent * STEP < a.currentTime + .14) { const k = sent % COLS, t = from + sent * STEP; if (t > a.currentTime - .05) for (const n of notes) if (n.t === k) ring(n, t, n.l * STEP); sent++; } };
-  async function start() { if (!sound.wake()) return; play.textContent = 'Loading'; try { await load(); } catch { play.textContent = ready(); return; } const a = sound.ac(), b = sound.beat(); from = b ? b.t0 + Math.ceil((a.currentTime + .1 - b.t0) / b.len) * b.len : a.currentTime + .12; sent = 0; on = true; sound.step(.45, .3); play.textContent = 'Stop'; go(); }
+  async function start() { if (!sound.wake()) return; play.textContent = 'Loading'; try { await load(); } catch { play.textContent = ready(); return; } const a = sound.ac(), b = sound.beat(); from = b ? b.t0 + Math.ceil((a.currentTime + .1 - b.t0) / b.len) * b.len : a.currentTime + .12; sent = 0; on = true; sound.step(sound.synth ? 0 : .45, .3); play.textContent = 'Stop'; go(); }
   function stop() { if (!on) return; on = false; sound.step(1, .5); play.textContent = ready(); go(); }
   play.onclick = () => on ? stop() : start(); wipe.onclick = () => { notes = []; go(); }; pots.forEach((p, i) => { p.onclick = () => { pot = i; pots.forEach(q => q.setAttribute('aria-pressed', q === p)); }; });
   const spot = e => { const r = c.getBoundingClientRect(), b = box(), [cw, ch] = cell(); return [clamp(Math.floor((e.clientY - r.top - b.y) / ch), 0, ROWS.length - 1), clamp(Math.floor((e.clientX - r.left - b.x) / cw), 0, COLS - 1), e.clientY - r.top < b.y + b.h + 8]; };

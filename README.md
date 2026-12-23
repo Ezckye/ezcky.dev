@@ -10,10 +10,10 @@ Plain HTML, CSS and JavaScript. No framework and no build step: open `index.html
 - `site.js` holds the camera, the links between places and the small demos.
 - The `.webp` files are the photo layers and the pictures in the demos.
 - `drone.json` is the drone's test frame, exported from its CAD source: positions, normals and baked shade.
-- `music/` holds one 80 second loop for each place. It is one tune in four arrangements, so one can fade into the next without losing the beat. Each file has half a second extra at both ends: play it from 0.5 s to 80.5 s.
+- `music/` holds the acoustic set and `music/synth/` the synth set: one 80 second loop for each place. Within a set it is one tune in four arrangements, so one can fade into the next without losing the beat. A small switch beside the music button picks the set. Each file has half a second extra at both ends: play it from 0.5 s to 80.5 s.
 - `notes.mp3` holds the twelve notes the Plein Air demo plays, and `voice.mp3` the voice in the Ebb demo.
 - `CNAME` tells GitHub Pages to serve the site at ezcky.dev.
 
 The typefaces (Overpass, Josefin Sans, Marcellus and National Park) are under the SIL Open Font License; see `fonts-license.txt`.
 
-The instruments in the music are recordings of real ones: the Versilian Community Sample Library, the VS Chamber Orchestra Community Edition, Meatbass by Karoryfer Samples and the FreePats Spanish classical guitar, all CC0, and the electric piano jRhodes3c by Jeff Learman (https://github.com/sfzinstruments/jlearman.jRhodes3c).
+The synth set is made entirely in code. The instruments in the acoustic set are recordings of real ones: the Versilian Community Sample Library, the VS Chamber Orchestra Community Edition, Meatbass by Karoryfer Samples and the FreePats Spanish classical guitar, all CC0, and the electric piano jRhodes3c by Jeff Learman (https://github.com/sfzinstruments/jlearman.jRhodes3c).

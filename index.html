@@ -56,14 +56,19 @@ img{display:block}
 .g{--c:#12d484}.y{--c:#ffb41f}.r{--c:#ff4632}
 /* the music, always within reach */
 #music{position:fixed;z-index:20;right:calc(var(--pad) - 11px);top:12px;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:3px;color:var(--mi);background:var(--mb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d}html[data-view=software]{--mi:#ffdca3;--mb:#2a130366}html[data-view=machines]{--mi:#ffe3ba;--mb:#1a100899}html[data-view=games]{--mi:#fff;--mb:#1a120a66}
+html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d;--mx:#fff}html[data-view=software]{--mi:#ffdca3;--mb:#2a130366;--mx:#2a1303}html[data-view=machines]{--mi:#ffe3ba;--mb:#1a100899;--mx:#1a1008}html[data-view=games]{--mi:#fff;--mb:#1a120a66;--mx:#1a120a}
 #music i{width:3px;height:18px;border-radius:2px;background:currentColor;transform:scaleY(.16);transition:transform .11s linear}#music:hover{box-shadow:0 0 0 2px var(--mi)}#music[aria-pressed=false]::after{content:"";position:absolute;width:25px;height:2px;border-radius:1px;background:currentColor;rotate:-45deg}#music[aria-pressed=false] i{transform:scaleY(.5);opacity:.6}
 #music.wait i{animation:wait 1s ease-in-out infinite alternate}#music.wait i:nth-child(2){animation-delay:-.3s}#music.wait i:nth-child(3){animation-delay:-.6s}#music.wait i:nth-child(4){animation-delay:-.9s}@keyframes wait{to{transform:scaleY(.8)}}
+/* which kind: small, beside the button, or in the corner on a phone */
+#band{position:fixed;z-index:20;right:calc(var(--pad) + 41px);top:18px;height:32px;display:flex;border-radius:16px;color:var(--mi);background:var(--mb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#band button{position:relative;height:32px;padding:2px 12px 0;border:0;border-radius:16px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:600;line-height:1}#band button::after{content:"";position:absolute;inset:-6px 0}#band [aria-pressed=true]{background:var(--mi);color:var(--mx)}#band [aria-pressed=false]:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:699px){#band{top:auto;right:12px;bottom:max(12px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--mx) 74%,transparent)}}
 @media(max-width:600px){body{font-size:17px}.nav{font-size:16px;gap:13px}}
 @media(max-width:360px){.nav{font-size:15px;gap:10px}}
 </style>
 </head>
 <body>
+<div id="band" role="group" aria-label="Kind of music"><button type="button" data-band="acoustic" aria-pressed="true">Acoustic</button><button type="button" data-band="synth" aria-pressed="false">Synth</button></div>
 <button id="music" type="button" aria-label="Music" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 
 <!-- ============ home: two signals and a lot of sky ============ -->
@@ -344,7 +349,7 @@ html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d}html[data-view=software]{--mi:#
 .tree{width:2016px;height:2700px}.tree::before{content:"";position:absolute;inset:0 0 auto;height:582px;background:url(trees.webp)}.tree::after{content:"";position:absolute;inset:400px 0 0;background:linear-gradient(#110a0500,#110a05 178px)}
 #t2::before{filter:brightness(.42)}
 #games .nav{color:#fff;text-shadow:0 0 14px #1a2a55b3}
-#g-intro{font-family:"National Park",sans-serif;font-weight:500;position:absolute;z-index:4;left:var(--pad);bottom:clamp(22px,5svh,48px);width:min(26em,100% - 2*var(--pad));font-size:clamp(19px,1.7vw,24px);line-height:1.36}
+#g-intro{font-family:"National Park",sans-serif;font-weight:500;position:absolute;z-index:4;left:var(--pad);bottom:clamp(22px,5svh,48px);width:min(26em,100% - 2*var(--pad));font-size:clamp(19px,1.7vw,24px);line-height:1.36}@media(max-width:699px){#g-intro{bottom:60px}}
 #games .body{background:linear-gradient(#110a0500,#110a05 16svh)}
 #flies{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none}
 .play{position:relative;padding:clamp(40px,8svh,90px) var(--pad);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,50px);align-items:end}
@@ -397,6 +402,6 @@ html[data-view=home]{--mi:#111a2d;--mb:#ffffff4d}html[data-view=software]{--mi:#
 @keyframes gone{to{opacity:0}}@keyframes come{from{opacity:0}}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="site.js?v=fb299e3c"></script>
+<script src="site.js?v=e03f3513"></script>
 </body>
 </html>
